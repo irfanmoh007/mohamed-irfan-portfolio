@@ -12,8 +12,8 @@ interface RevealWordProps {
 }
 
 const RevealWord: React.FC<RevealWordProps> = React.memo(({ word, index, total, scrollYProgress, reduceMotion }) => {
-  const start = 0.08 + (index / total) * 0.46;
-  const end = start + 0.33;
+  const start = (index / Math.max(total - 1, 1)) * 0.78;
+  const end = start + 0.22;
   const midpoint = (start + end) / 2;
   const opacity = useTransform(
     scrollYProgress,
@@ -33,12 +33,12 @@ const RevealWord: React.FC<RevealWordProps> = React.memo(({ word, index, total, 
 RevealWord.displayName = 'RevealWord';
 
 export const AboutMe = React.forwardRef<HTMLElement, {}>((props, ref) => {
-  const containerRef = useRef<HTMLElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
 
-  // useScroll tracks scroll progress over the entire section container block
+  // Track the paragraphs through the lower part of the viewport.
   const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"]
+    target: textRef,
+    offset: ["start 0.85", "end 0.68"]
   });
 
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 160, damping: 28 });
@@ -67,14 +67,7 @@ export const AboutMe = React.forwardRef<HTMLElement, {}>((props, ref) => {
   return (
     <section 
       id="about"
-      ref={(node) => {
-        if (typeof ref === 'function') {
-          ref(node);
-        } else if (ref) {
-          (ref as React.MutableRefObject<HTMLElement | null>).current = node;
-        }
-        (containerRef as React.MutableRefObject<HTMLElement | null>).current = node;
-      }} 
+      ref={ref}
       className="about-me-section relative w-full min-h-[105vh] py-[16vh] px-[5vw] flex flex-col justify-center items-center bg-[var(--color-accent-rust)] z-10 overflow-hidden rounded-[32px] md:rounded-[60px]"
     >
       {/* Background Grids (Black grid lines for high contrast on orange) */}
@@ -91,7 +84,7 @@ export const AboutMe = React.forwardRef<HTMLElement, {}>((props, ref) => {
       </div>
 
       {/* Centered card panel with left-aligned, naturally wrapped paragraphs */}
-      <div className="w-full md:w-[90%] z-10 flex flex-col gap-6 md:gap-8 select-text text-left">
+      <div ref={textRef} className="w-full md:w-[90%] z-10 flex flex-col gap-6 md:gap-8 select-text text-left">
         {structuredParagraphs.map((wordsArray, pIdx) => (
           <p 
             key={pIdx}
