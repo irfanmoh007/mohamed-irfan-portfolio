@@ -101,8 +101,6 @@ export const AboutMe = React.forwardRef<HTMLElement>((_props, ref) => {
         {paragraphs.map((text) => (
           <RevealParagraph key={text} text={text} reduceMotion={reduceMotion} />
         ))}
-          </p>
-        ))}
       </div>
     </section>
   );
