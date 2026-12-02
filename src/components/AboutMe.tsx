@@ -3,6 +3,8 @@
 import React, { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useSpring, useTransform, MotionValue } from 'framer-motion';
 
+const SHUFFLE_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
 interface RevealWordProps {
   word: string;
   index: number;
@@ -14,20 +16,27 @@ interface RevealWordProps {
 const RevealWord: React.FC<RevealWordProps> = React.memo(({ word, index, total, scrollYProgress, reduceMotion }) => {
   const start = (index / Math.max(total - 1, 1)) * 0.78;
   const end = start + 0.22;
-  const midpoint = (start + end) / 2;
-  const opacity = useTransform(
-    scrollYProgress,
-    [start, midpoint, end],
-    [0.5, 0.75, 1]
-  );
+  const displayWord = useTransform(scrollYProgress, (progress) => {
+    const frame = Math.floor(Math.max(0, (progress - start) / (end - start)) * 6);
+    if (frame >= 6) return word;
 
-  const blur = useTransform(scrollYProgress, [start, midpoint, end], [6, 3, 0]);
-  const filter = useTransform(blur, (value) => value > 0 ? `blur(${value}px)` : 'none');
+    return word.replace(/[A-Za-z0-9]/g, (character, position) => {
+      if (position / word.length < frame / 6) return character;
+
+      const scrambled = SHUFFLE_CHARS[(index * 17 + position * 11 + frame * 7) % SHUFFLE_CHARS.length];
+      return character === character.toLowerCase() ? scrambled.toLowerCase() : scrambled;
+    });
+  });
+
+  if (reduceMotion) return <span>{word}</span>;
 
   return (
-    <motion.span style={reduceMotion ? undefined : { opacity, filter }}>
-      {word}
-    </motion.span>
+    <span className="relative inline-block">
+      <span className="opacity-0">{word}</span>
+      <motion.span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden whitespace-nowrap select-none">
+        {displayWord}
+      </motion.span>
+    </span>
   );
 });
 RevealWord.displayName = 'RevealWord';
