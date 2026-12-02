@@ -14,8 +14,8 @@ interface RevealWordProps {
 }
 
 const RevealWord: React.FC<RevealWordProps> = React.memo(({ word, index, total, scrollYProgress, reduceMotion }) => {
-  const start = (index / Math.max(total - 1, 1)) * 0.78;
-  const end = start + 0.22;
+  const start = (index / Math.max(total - 1, 1)) * 0.9;
+  const end = start + 0.1;
   const displayWord = useTransform(scrollYProgress, (progress) => {
     const frame = Math.floor(Math.max(0, (progress - start) / (end - start)) * 6);
     if (frame >= 6) return word;
@@ -53,7 +53,7 @@ export const AboutMe = React.forwardRef<HTMLElement, {}>((props, ref) => {
   // Track the paragraphs through the lower part of the viewport.
   const { scrollYProgress } = useScroll({
     target: textRef,
-    offset: ["start 0.85", "end 0.68"]
+    offset: ["start 0.97", "end 0.84"]
   });
 
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 160, damping: 28 });
