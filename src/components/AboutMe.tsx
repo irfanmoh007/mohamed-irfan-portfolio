@@ -1,30 +1,27 @@
 'use client';
 
 import React, { useRef } from 'react';
-import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useSpring, useTransform, MotionValue } from 'framer-motion';
 
 interface RevealWordProps {
   word: string;
   index: number;
   total: number;
   scrollYProgress: MotionValue<number>;
+  reduceMotion: boolean;
 }
 
-const RevealWord: React.FC<RevealWordProps> = React.memo(({ word, index, total, scrollYProgress }) => {
-  // Map scroll range: distribute starting unblur points across 0.10 to 0.65 of scroll progress
-  const start = 0.10 + (index / total) * 0.55;
-  const end = start + 0.12; // Overlapping smooth visual focus window
-
-  const opacity = useTransform(scrollYProgress, [start, end], [0.12, 1.0]);
-  const blurVal = useTransform(scrollYProgress, [start, end], [8, 0]);
-  const y = useTransform(scrollYProgress, [start, end], [6, 0]); // Subtle visual lift
-  const filter = useTransform(blurVal, (b) => `blur(${b}px)`);
+const RevealWord: React.FC<RevealWordProps> = React.memo(({ word, index, total, scrollYProgress, reduceMotion }) => {
+  const start = 0.08 + (index / total) * 0.46;
+  const end = start + 0.24;
+  const opacity = useTransform(
+    scrollYProgress,
+    [start, start + (end - start) / 2, end],
+    [0.5, 0.75, 1]
+  );
 
   return (
-    <motion.span
-      style={{ opacity, filter, y }}
-      className="word inline will-change-[filter,opacity,transform] font-display font-bold text-[clamp(1.1rem,2.2vw,1.55rem)] leading-relaxed text-[#08090c] tracking-tight"
-    >
+    <motion.span style={reduceMotion ? undefined : { opacity }}>
       {word}
     </motion.span>
   );
@@ -39,6 +36,9 @@ export const AboutMe = React.forwardRef<HTMLElement, {}>((props, ref) => {
     target: containerRef,
     offset: ["start end", "end start"]
   });
+
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 160, damping: 28 });
+  const reduceMotion = useReducedMotion() ?? false;
 
   const paragraphs = [
     "I’m Mohamed Irfan, a CyberSecurity graduate from Chennai and a Cybersecurity Intern at Ramboll India. I started out designing and building websites, and I still enjoy that work. Cybersecurity drew me in because I wanted to understand what happens under the hood, how things break, and what evidence they leave behind.",
@@ -87,7 +87,7 @@ export const AboutMe = React.forwardRef<HTMLElement, {}>((props, ref) => {
       </div>
 
       {/* Centered card panel with left-aligned, naturally wrapped paragraphs */}
-      <div className="w-full max-w-[850px] z-10 flex flex-col gap-6 md:gap-8 select-text text-left">
+      <div className="w-full md:w-[90%] z-10 flex flex-col gap-6 md:gap-8 select-text text-left">
         {structuredParagraphs.map((wordsArray, pIdx) => (
           <p 
             key={pIdx}
@@ -99,7 +99,8 @@ export const AboutMe = React.forwardRef<HTMLElement, {}>((props, ref) => {
                   word={word}
                   index={index}
                   total={globalWordCount}
-                  scrollYProgress={scrollYProgress}
+                  scrollYProgress={smoothProgress}
+                  reduceMotion={reduceMotion}
                 />
                 {' '}
               </React.Fragment>
