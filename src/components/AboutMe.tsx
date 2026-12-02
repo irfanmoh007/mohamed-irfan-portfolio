@@ -41,11 +41,11 @@ export const AboutMe = React.forwardRef<HTMLElement, {}>((props, ref) => {
   });
 
   const paragraphs = [
-    "I'm Mohamed Irfan — a Computer Science graduate out of Chennai.",
-    
-    "I started in front-end design & development — and that instinct to design and build never left; it's why this portfolio doesn't look like a template. Somewhere along the way, how systems actually work, where they break, and how to catch it when they do, and I followed that curiosity hard: a top 1% global rank on TryHackMe with a 200+ day streak and the LEGEND badge, Microsoft's SC-900 passed at 945/1000, TryHackMe SOC L1 certified and CEH in progress.",
-    
-    "I don't just complete rooms and move on — I build. My SOC Automation Lab pipes Wazuh detections through a Shuffle SOAR pipeline into TheHive, with a cloud deployment on AWS underway to capture detected attacks and automate the whole process. SmartCSPM, my capstone, is an agentless tool — built with AI-assisted development rather than deep hand-rolled engineering — that scans AWS environments for misconfigurations and maps findings to CIS Benchmark controls. And in my SOC Basic home lab, I've captured and investigated a live Meterpreter session across 3,700+ Splunk events."
+    "I’m Mohamed Irfan, a CyberSecurity graduate from Chennai and a Cybersecurity Intern at Ramboll India. I started out designing and building websites, and I still enjoy that work. Cybersecurity drew me in because I wanted to understand what happens under the hood, how things break, and what evidence they leave behind.",
+
+    "At Ramboll, I work on Windows endpoint security and data loss prevention. I’ve helped with the move from BeyondTrust to Microsoft Intune, worked with Endpoint Privilege Management and App Control for Business, and troubleshoot policy issues. I’ve also tested, and monitored Microsoft Purview data loss prevention policies in production.",
+
+    "Outside work, I build labs to see how security tools behave in practice. My SOC Automation Lab connects Wazuh, Shuffle, and TheHive to turn detections into cases for investigation. In another lab, I used Splunk to trace a simulated intrusion across more than 3,700 events. For my capstone, I built SmartCSPM, an agentless tool that scans AWS environments for misconfigurations and maps findings to CIS Benchmark controls. I’ve completed Microsoft SC-900 and TryHackMe SOC Level 1 and I'm ranked as TryHackMe's Top 1%, and I’m currently working toward CEH."
   ];
 
   // Pre-calculate global word indices across all paragraphs to ensure unified scroll mapping
