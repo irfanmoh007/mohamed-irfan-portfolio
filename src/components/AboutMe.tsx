@@ -34,12 +34,14 @@ const RevealWord: React.FC<RevealWordProps> = React.memo(({ word, index, total, 
     return blur > 0 ? `blur(${blur}px)` : 'none';
   });
 
+  const opacity = useTransform(scrollYProgress, [start, start + (end - start) * 0.45], [0.2, 1]);
+
   if (reduceMotion) return <span>{word}</span>;
 
   return (
     <span className="relative inline-block">
       <span className="opacity-0">{word}</span>
-      <motion.span aria-hidden="true" style={{ filter }} className="pointer-events-none absolute inset-0 overflow-hidden whitespace-nowrap select-none">
+      <motion.span aria-hidden="true" style={{ filter, opacity }} className="pointer-events-none absolute inset-0 overflow-hidden whitespace-nowrap select-none">
         {displayWord}
       </motion.span>
     </span>
