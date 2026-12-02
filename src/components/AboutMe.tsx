@@ -13,15 +13,19 @@ interface RevealWordProps {
 
 const RevealWord: React.FC<RevealWordProps> = React.memo(({ word, index, total, scrollYProgress, reduceMotion }) => {
   const start = 0.08 + (index / total) * 0.46;
-  const end = start + 0.24;
+  const end = start + 0.33;
+  const midpoint = (start + end) / 2;
   const opacity = useTransform(
     scrollYProgress,
-    [start, start + (end - start) / 2, end],
+    [start, midpoint, end],
     [0.5, 0.75, 1]
   );
 
+  const blur = useTransform(scrollYProgress, [start, midpoint, end], [6, 3, 0]);
+  const filter = useTransform(blur, (value) => value > 0 ? `blur(${value}px)` : 'none');
+
   return (
-    <motion.span style={reduceMotion ? undefined : { opacity }}>
+    <motion.span style={reduceMotion ? undefined : { opacity, filter }}>
       {word}
     </motion.span>
   );
